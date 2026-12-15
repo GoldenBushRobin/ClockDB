@@ -1,0 +1,31 @@
+name: CMake build
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+
+      - name: Dependencies
+        run: apt-get update && apt-get install -y cmake make
+
+      - name: Configure
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build
+      
+      - name: Copy files
+        run: |
+          mkdir /app
+          cp build/build /app
+          cp build/search /app
+        
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: clockdb
+          path: /app/
