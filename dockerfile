@@ -1,16 +1,15 @@
-FROM alpine:latest AS builder
-RUN apk add --no-cache build-base
-RUN apk add --no-cache cmake make
+FROM ubuntu:latest AS builder
+RUN apt-get update
+RUN apt-get install -y build-essential
+RUN apt-get install -y cmake make
 
 COPY . /app
 
 WORKDIR /app/build
 RUN cmake .. && make 
 
-FROM alpine:latest
-COPY --from=builder /usr/lib/libstdc++.so.6 /usr/lib/libstdc++.so.6
-COPY --from=builder /usr/lib/libgomp.so.1 /usr/lib/libgomp.so.1
-COPY --from=builder /usr/lib/libgcc_s.so.1 /usr/lib/libgcc_s.so.1
+FROM ubuntu:latest
+COPY --from=builder /usr/lib/x86_64-linux-gnu/libgomp.so.1 /usr/lib/x86_64-linux-gnu/libgomp.so.1
 
 WORKDIR /app
 COPY --from=builder /app/build/build /app/build
