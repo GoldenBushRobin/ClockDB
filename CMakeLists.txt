@@ -21,7 +21,7 @@ set(UTILS_DIR ${SOURCE_DIR}/utils)
 
 add_library(sfmt STATIC ${INCLUDE_DIR}/SFMT/SFMT.c)
 target_include_directories(sfmt PUBLIC ${INCLUDE_DIR}/SFMT)
-target_compile_options(sfmt PRIVATE -msse2 -DHAVE_SSE2=1 -DSFMT_MEXP=19937)
+target_compile_options(sfmt PRIVATE -DSFMT_MEXP=19937)
 
 
 add_library(parallel-radix-sort INTERFACE)
