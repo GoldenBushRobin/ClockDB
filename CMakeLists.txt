@@ -12,6 +12,7 @@ find_package(OpenMP REQUIRED)
 set(SHARED "-Wall -Wno-deprecated")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${SHARED}")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${SHARED}")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static-libgcc -static-libstdc++")
 
 set(SOURCE_DIR ${CMAKE_SOURCE_DIR}/src)
 set(INCLUDE_DIR ${CMAKE_SOURCE_DIR}/include)
