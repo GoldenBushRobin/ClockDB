@@ -23,9 +23,9 @@ jobs:
       
       - name: Copy files
         run: |
-          mkdir /app
-          cp build/build /app
-          cp build/search /app
+          sudo mkdir /app
+          sudo cp build/build /app
+          sudo cp build/search /app
         
       - name: Upload artifact
         uses: actions/upload-artifact@v7
