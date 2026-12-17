@@ -36,8 +36,16 @@ void setup_filestructure() {
     }
     
     for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
-        creat(pathtocstr(clockFiles[seg]));
-        creat(pathtocstr(seedFiles[seg]));
+        int fd = creat(clockFiles[seg].c_str());
+        if(fd == -1) {
+            LOG(INFO, "Error creating clock file: %s", pathtocstr(clockFiles[seg]));
+        };
+        close(fd);
+        fd = creat(seedFiles[seg].c_str());
+        if(fd == -1){
+            LOG(INFO, "Error creating seed file: %s", pathtocstr(seedFiles[seg]));
+        }
+        close(fd);
     }
 }
 
@@ -45,11 +53,11 @@ void setup_filestructure() {
 void seeddata::loadfiles(size_t skipped) {
     initialize_paths(skipped);
     void* tmp;
-    idxhandle = make_map(pathtocstr(indexFile), tmp, (MAX_CLOCK + 1) * SIZE32);
+    idxhandle = make_map(indexFile.c_str(), tmp, (MAX_CLOCK + 1) * SIZE32);
     indices = static_cast<uint32_t*>(tmp);
     if(idxhandle == nullptr) valid = false;
     for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
-        seedhandles[seg] = make_map(pathtocstr(seedFiles[seg]), tmp, (1 << 30));
+        seedhandles[seg] = make_map(seedFiles[seg].c_str(), tmp, (1 << 30));
         seedfiles[seg] = static_cast<uint32_t*>(tmp);
         if(seedhandles[seg] == nullptr) valid = false;
     }

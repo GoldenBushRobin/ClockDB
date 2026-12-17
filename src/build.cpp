@@ -96,8 +96,8 @@ int main(int argc, char* argv[]) {
                     }
                 }
                 
-                append(pathtocstr(clockFiles[seg]), sorted.first + pos, writesize);
-                append(pathtocstr(seedFiles[seg]), sorted.second + pos, writesize);
+                append(clockFiles[seg].c_str(), sorted.first + pos, writesize);
+                append(seedFiles[seg].c_str(), sorted.second + pos, writesize);
                 // let's pretend it worked and move on
                 pos += sizes[seg] + offsets[seg];
                 filesizes[seg] += writesize;
@@ -123,18 +123,18 @@ int main(int argc, char* argv[]) {
         
         for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
             LOG(INFO, "Coping clocks from file %s", pathtocstr(clockFiles[seg]));
-            read_map(pathtocstr(clockFiles[seg]), clocks, filesizes[seg]);
+            read_map(clockFiles[seg].c_str(), clocks, filesizes[seg]);
             
             LOG(INFO, "Coping seeds from file %s", pathtocstr(clockFiles[seg]));
-            read_map(pathtocstr(seedFiles[seg]), seeds, filesizes[seg]);
+            read_map(seedFiles[seg].c_str(), seeds, filesizes[seg]);
             
             LOG(INFO, "Sorting clocks and seeds");
             auto sorted = pair_sort.Sort(clocks, seeds, filesizes[seg] / SIZE32);
 
             LOG(INFO, "Writing sorted clocks to file");
-            write(pathtocstr(clockFiles[seg]), sorted.first, segsizes[seg] * SIZE32);
+            write(clockFiles[seg].c_str(), sorted.first, segsizes[seg] * SIZE32);
             LOG(INFO, "Writing sorted seeds to file");
-            write(pathtocstr(seedFiles[seg]), sorted.second, segsizes[seg] * SIZE32);
+            write(seedFiles[seg].c_str(), sorted.second, segsizes[seg] * SIZE32);
         }
     }
     free(clocks);
@@ -155,7 +155,7 @@ int main(int argc, char* argv[]) {
         
         LOG(INFO, "Calculating indices from counts to %s", pathtocstr(indexFile));
         std::exclusive_scan(counts,counts + MAX_CLOCK + 1,counts,0);
-        write(pathtocstr(indexFile), counts, (MAX_CLOCK + 1) * SIZE32);
+        write(indexFile.c_str(), counts, (MAX_CLOCK + 1) * SIZE32);
         free(counts);
     }
     LOG(INFO, "STAGE THREE COMPLETE\n");

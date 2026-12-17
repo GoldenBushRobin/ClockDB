@@ -9,8 +9,8 @@ extern std::filesystem::path clockFiles[SEG_COUNT];
 extern std::filesystem::path seedFiles[SEG_COUNT];
 
 inline static const char * pathtocstr(std::filesystem::path &path) {
-    char* temp = new char[2000];
-    wcstombs(temp, path.c_str(), 2000);
+    char* temp = new char[256];
+    wcstombs(temp, path.c_str(), 256);
     return temp;
 }
 
