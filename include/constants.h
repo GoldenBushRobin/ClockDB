@@ -12,7 +12,17 @@
 #define SEG_SIZE (MAX_CLOCK / SEG_COUNT)
 
 #ifndef PAGESIZE
+#ifdef _WIN32
+#include <sysinfoapi.h>
+DWORD getPageSize() {
+    SYSTEM_INFO info;
+    GetSystemInfo(&info);
+    return info.dwPageSize;
+}
+#define PAGESIZE getPageSize()
+#else
 #define PAGESIZE sysconf(_SC_PAGESIZE)
+#endif
 #endif
 #define PAGEENTS (PAGESIZE / SIZE32)
 
