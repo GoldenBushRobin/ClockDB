@@ -122,19 +122,19 @@ int main(int argc, char* argv[]) {
         seeds = static_cast<uint32_t*> (tmp);
         
         for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
-            LOG(INFO, "Coping clocks from file %s", clockFiles[seg].c_str());
-            read_map(clockFiles[seg].c_str(), clocks, filesizes[seg]);
+            LOG(INFO, "Coping clocks from file %s", pathtocstr(clockFiles[seg]));
+            read_map(pathtocstr(clockFiles[seg]), clocks, filesizes[seg]);
             
-            LOG(INFO, "Coping seeds from file %s", clockFiles[seg].c_str());
-            read_map(seedFiles[seg].c_str(), seeds, filesizes[seg]);
+            LOG(INFO, "Coping seeds from file %s", pathtocstr(clockFiles[seg]));
+            read_map(pathtocstr(seedFiles[seg]), seeds, filesizes[seg]);
             
             LOG(INFO, "Sorting clocks and seeds");
             auto sorted = pair_sort.Sort(clocks, seeds, filesizes[seg] / SIZE32);
 
             LOG(INFO, "Writing sorted clocks to file");
-            write(clockFiles[seg].c_str(), sorted.first, segsizes[seg] * SIZE32);
+            write(pathtocstr(clockFiles[seg]), sorted.first, segsizes[seg] * SIZE32);
             LOG(INFO, "Writing sorted seeds to file");
-            write(seedFiles[seg].c_str(), sorted.second, segsizes[seg] * SIZE32);
+            write(pathtocstr(seedFiles[seg]), sorted.second, segsizes[seg] * SIZE32);
         }
     }
     free(clocks);
@@ -148,14 +148,14 @@ int main(int argc, char* argv[]) {
     {
         uint32_t * counts = (uint32_t*) calloc((MAX_CLOCK + 1), SIZE32);
         for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
-            LOG(INFO, "Counting clocks for block %ld",seg);
-            countClocks(clockFiles[seg].c_str(), counts, segsizes[seg]);    
-            LOG(INFO, "Segment %ld clocks added.",seg);
+            LOG(INFO, "Counting clocks for block %lld",seg);
+            countClocks(pathtocstr(clockFiles[seg]), counts, segsizes[seg]);    
+            LOG(INFO, "Segment %lld clocks added.",seg);
         }
         
-        LOG(INFO, "Calculating indices from counts to %s", indexFile.c_str());
+        LOG(INFO, "Calculating indices from counts to %s", pathtocstr(indexFile));
         std::exclusive_scan(counts,counts + MAX_CLOCK + 1,counts,0);
-        write(indexFile.c_str(), counts, (MAX_CLOCK + 1) * SIZE32);
+        write(pathtocstr(indexFile), counts, (MAX_CLOCK + 1) * SIZE32);
         free(counts);
     }
     LOG(INFO, "STAGE THREE COMPLETE\n");
