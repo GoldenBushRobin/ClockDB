@@ -4,7 +4,7 @@
 #include "io_utils.h"
 
 void buildClocks(size_t skipped, uint32_t offset, size_t size, psort32 &pair_sort, uint32_t * clocks, uint32_t * seeds) {    
-    LOG(INFO, "Calculating clocks for seeds from %08X to %08lX", offset, offset + size - 1);
+    LOG(INFO, "Calculating clocks for seeds from %08X to %08llX", offset, offset + size - 1);
     
     #pragma omp parallel for
     for(uint32_t idx = 0; idx < size; ++idx) {
@@ -28,11 +28,12 @@ void countClocks(const char * path, uint32_t * counts, size_t size) {
     uint32_t * clockdata;
     size_t fsize = size * sizeof(uint32_t);
     void* tmp;
-    int fd = make_map(path, tmp, fsize);
+    HANDLE mapHandle = make_map(path, tmp, fsize);
+    
     clockdata = static_cast<uint32_t*>(tmp);
     #pragma omp parallel for
     for(uint32_t seed = 0; seed < size; ++seed) {
         ++counts[clockdata[seed]];
     }
-    close_map(fd, tmp, fsize);
+    close_map(mapHandle, tmp);
 }

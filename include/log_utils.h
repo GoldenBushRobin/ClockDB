@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string>
 
-enum log_levels { DEBUG, INFO, WARNING, ERROR, CRITICAL };
+enum log_levels { DEBUG, INFO, WARNING, ERR, CRIT };
 inline const char* log_level_strs[] = {"DEBUG","INFO","WARNING","ERROR","CRITICAL"};
 std::string timestamp();
 
