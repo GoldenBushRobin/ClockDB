@@ -1,4 +1,7 @@
 #pragma once
+#ifndef CONSTANTS_H
+#define CONSTANTS_H
+
 #include <unistd.h>
 
 #define SIZE32 sizeof(uint32_t)
@@ -12,18 +15,16 @@
 #define SEG_SIZE (MAX_CLOCK / SEG_COUNT)
 
 #ifndef PAGESIZE
-#ifdef _WIN32
-#include <sysinfoapi.h>
-DWORD getPageSize() {
-    SYSTEM_INFO info;
-    GetSystemInfo(&info);
-    return info.dwPageSize;
-}
-#define PAGESIZE getPageSize()
-#else
-#define PAGESIZE sysconf(_SC_PAGESIZE)
-#endif
+    #ifdef _WIN32
+        #include <IntSafe.h>
+        DWORD getPageSize();
+        #define PAGESIZE getPageSize()
+    #else
+        #define PAGESIZE sysconf(_SC_PAGESIZE)
+    #endif
 #endif
 #define PAGEENTS (PAGESIZE / SIZE32)
 
 inline int CLOCKOFFS[7] = {24137569, 1419857, 83521, 4913, 289, 17, 1};
+
+#endif

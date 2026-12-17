@@ -33,6 +33,7 @@ add_library(common
     ${UTILS_DIR}/rand_utils.cpp 
     ${UTILS_DIR}/log_utils.cpp
     ${UTILS_DIR}/path_utils.cpp
+    ${UTILS_DIR}/constants.cpp
 )
 target_link_libraries(common PRIVATE sfmt)
 target_include_directories(common PUBLIC ${INCLUDE_DIR})
