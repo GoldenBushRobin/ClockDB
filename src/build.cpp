@@ -96,8 +96,8 @@ int main(int argc, char* argv[]) {
                     }
                 }
                 
-                append(clockFiles[seg].c_str(), sorted.first + pos, writesize);
-                append(seedFiles[seg].c_str(), sorted.second + pos, writesize);
+                append(pathtocstr(clockFiles[seg]), sorted.first + pos, writesize);
+                append(pathtocstr(seedFiles[seg]), sorted.second + pos, writesize);
                 // let's pretend it worked and move on
                 pos += sizes[seg] + offsets[seg];
                 filesizes[seg] += writesize;
