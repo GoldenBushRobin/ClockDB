@@ -2,19 +2,26 @@
 #include "constants.h"
 #include <filesystem>
 #include <cstdbool>
+#include <IntSafe.h>
 
 extern std::filesystem::path binDir, countFile, indexFile;
 extern std::filesystem::path clockFiles[SEG_COUNT];
 extern std::filesystem::path seedFiles[SEG_COUNT];
+
+inline static const char * pathtocstr(std::filesystem::path &path) {
+    char temp[200];
+    wcstombs(temp, path.c_str(), 200);
+    return temp;
+}
 
 void initialize_paths(uint32_t skipped);
 void setup_filestructure();
 void remove_clocks();
 
 typedef struct seeddata {
-    int idxfd;
+    HANDLE idxhandle;
     uint32_t* indices;
-    int seedfd[SEG_COUNT];
+    HANDLE seedhandles[SEG_COUNT];
     uint32_t* seedfiles[SEG_COUNT];
     bool valid = true;
     void loadfiles(size_t skipped);

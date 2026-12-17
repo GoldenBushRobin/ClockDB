@@ -27,17 +27,17 @@ void initialize_paths(uint32_t skipped) {
 void setup_filestructure() {
     try {
         if(fs::create_directories(binDir)) {
-            LOG(INFO, "Created directory: %s", binDir.c_str());
+            LOG(INFO, "Created directory: %s", pathtocstr(binDir));
         } else {
-            LOG(INFO, "Directory already exists: %s", binDir.c_str());
+            LOG(INFO, "Directory already exists: %s", pathtocstr(binDir));
         }
     } catch (const fs::filesystem_error &e) {
         LOG(INFO, "Error creating directory: %s", e.what());
     }
     
     for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
-        creat(clockFiles[seg].c_str());
-        creat(seedFiles[seg].c_str());
+        creat(pathtocstr(clockFiles[seg]));
+        creat(pathtocstr(seedFiles[seg]));
     }
 }
 
@@ -45,22 +45,22 @@ void setup_filestructure() {
 void seeddata::loadfiles(size_t skipped) {
     initialize_paths(skipped);
     void* tmp;
-    idxfd = make_map(indexFile.c_str(), tmp, (MAX_CLOCK + 1) * SIZE32);
+    idxhandle = make_map(pathtocstr(indexFile), tmp, (MAX_CLOCK + 1) * SIZE32);
     indices = static_cast<uint32_t*>(tmp);
-    if(idxfd < 0) valid = false;
+    if(idxhandle == nullptr) valid = false;
     for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
-        seedfd[seg] = make_map(seedFiles[seg].c_str(), tmp, (1 << 30));
+        seedhandles[seg] = make_map(pathtocstr(seedFiles[seg]), tmp, (1 << 30));
         seedfiles[seg] = static_cast<uint32_t*>(tmp);
-        if(seedfd[seg] < 0) valid = false;
+        if(seedhandles[seg] == nullptr) valid = false;
     }
 }
 
 void seeddata::close() {
     void* tmp = static_cast<void*>(indices);
-    close_map(idxfd, tmp, (MAX_CLOCK + 1) * SIZE32);
+    close_map(idxhandle, tmp);
     
     for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
         tmp = static_cast<void*>(seedfiles[seg]);
-        close_map(seedfd[seg], tmp, (1 << 30));
+        close_map(seedhandles[seg], tmp);
     }
 }
