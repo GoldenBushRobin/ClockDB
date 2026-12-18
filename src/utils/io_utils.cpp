@@ -3,6 +3,7 @@
 
 #ifndef _WIN32
 #include <unistd.h>
+#include <sys/mman.h>
 #else
 #include <winbase.h>
 #include <io.h>
