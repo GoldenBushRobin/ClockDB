@@ -5,33 +5,40 @@ on: [push, pull_request]
 jobs:
   build-windows:
     runs-on: windows-latest
+    
+    defaults:
+      run:
+        shell: msys2 {0}
+    
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
 
       - name: Dependencies
-      - uses: msys2/setup-msys2@v2
+        uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
+          update: true
           install: >-
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-cmake
-          
+        
       - name: Configure
-        run: cmake -S . -B build -G 'MSYS Makefiles'
+        run: cmake -S . -B build -G 'MinGW Makefiles'
 
       - name: Build
         run: cmake --build build
       
       - name: Copy files
+        shell: pwsh
         run: |
-          mkdir temp
-          Copy-Item -Path "build/build" -Destination ".\temp"
-          Copy-Item -Path "build/search" -Destination ".\temp"
+          New-Item -ItemType Directory -Force -Path temp
+          Copy-Item -Path "build/build.exe" -Destination "temp/"
+          Copy-Item -Path "build/search.exe" -Destination "temp/"
         
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: clockdb
-          path: '.\temp'
+          path: temp/
