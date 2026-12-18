@@ -30,7 +30,7 @@ jobs:
           which gcc
           which g++
           which mingw32-make
-          cmake -S . -B build -G 'MinGW Makefiles'
+          cmake -S . -B build -G 'MSYS Makefiles' -DCMAKE_TOOLCHAIN_FILE=cmake/Toolchains/mingw64-x86_64.cmake
 
       - name: Build
         run: cmake --build build
