@@ -62,22 +62,46 @@ void setup_filestructure() {
 void seeddata::loadfiles(size_t skipped) {
     initialize_paths(skipped);
     void* tmp;
+#ifndef _WIN32
+    idxfd = make_map(pathtocstr(indexFile), tmp, (MAX_CLOCK + 1) * SIZE32);
+    indices = static_cast<uint32_t*>(tmp);
+    if(idxfd == -1) valid = false;
+#else
     idxhandle = make_map(pathtocstr(indexFile), tmp, (MAX_CLOCK + 1) * SIZE32);
     indices = static_cast<uint32_t*>(tmp);
     if(idxhandle == nullptr) valid = false;
+
+#endif
+
     for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
+#ifndef _WIN32
+        seedfds[seg] = make_map(pathtocstr(seedFiles[seg]), tmp, (1 << 30));
+        seedfiles[seg] = static_cast<uint32_t*>(tmp);
+        if(seedfds[seg] == -1) valid = false;
+#else
         seedhandles[seg] = make_map(pathtocstr(seedFiles[seg]), tmp, (1 << 30));
         seedfiles[seg] = static_cast<uint32_t*>(tmp);
         if(seedhandles[seg] == nullptr) valid = false;
+#endif
     }
 }
 
 void seeddata::close() {
     void* tmp = static_cast<void*>(indices);
+
+#ifndef _WIN32
+    close_map(idxfd, tmp);
+    
+    for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
+        tmp = static_cast<void*>(seedfiles[seg]);
+        close_map(seedfds[seg], tmp);
+    }
+#else
     close_map(idxhandle, tmp);
     
     for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
         tmp = static_cast<void*>(seedfiles[seg]);
         close_map(seedhandles[seg], tmp);
     }
+#endif
 }

@@ -4,6 +4,7 @@
 #ifndef _WIN32
 #include <unistd.h>
 #else
+#include <winbase.h>
 #include <io.h>
 #include <share.h>
 #include <sys\stat.h>
@@ -13,7 +14,6 @@
 #define O_TRUNC _O_TRUNC
 #define O_APPEND _O_APPEND
 #endif
-#include <winbase.h>
 #include <cstring>
 
 #ifndef _WIN32

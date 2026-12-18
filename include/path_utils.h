@@ -23,9 +23,15 @@ void setup_filestructure();
 void remove_clocks();
 
 typedef struct seeddata {
+#ifndef _WIN32
+    int idxfd;
+    uint32_t* indices;
+    uint32_t* seedfds[SEG_COUNT];
+#else
     HANDLE idxhandle;
     uint32_t* indices;
     HANDLE seedhandles[SEG_COUNT];
+#endif
     uint32_t* seedfiles[SEG_COUNT];
     bool valid = true;
     void loadfiles(size_t skipped);
