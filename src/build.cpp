@@ -104,6 +104,8 @@ int main(int argc, char* argv[]) {
             }
         }
     }
+    LOG(INFO, "Cleaning up resources\n");
+
     free(clocks);
     free(seeds);
     pair_sort.Init(0);
@@ -123,10 +125,10 @@ int main(int argc, char* argv[]) {
         
         for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
             LOG(INFO, "Coping clocks from file %s", pathtocstr(clockFiles[seg]));
-            read_map(clockFiles[seg].c_str(), clocks, filesizes[seg]);
+            read_map(pathtocstr(clockFiles[seg]), clocks, filesizes[seg]);
             
             LOG(INFO, "Coping seeds from file %s", pathtocstr(clockFiles[seg]));
-            read_map(seedFiles[seg].c_str(), seeds, filesizes[seg]);
+            read_map(pathtocstr(seedFiles[seg]), seeds, filesizes[seg]);
             
             LOG(INFO, "Sorting clocks and seeds");
             auto sorted = pair_sort.Sort(clocks, seeds, filesizes[seg] / SIZE32);
