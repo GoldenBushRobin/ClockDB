@@ -26,7 +26,7 @@ typedef struct seeddata {
 #ifndef _WIN32
     int idxfd;
     uint32_t* indices;
-    uint32_t* seedfds[SEG_COUNT];
+    int seedfds[SEG_COUNT];
 #else
     HANDLE idxhandle;
     uint32_t* indices;
