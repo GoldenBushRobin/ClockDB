@@ -22,12 +22,13 @@ jobs:
           update: true
           install: >-
             mingw-w64-x86_64-gcc
+            mingw-w64-clang-x86_64-llvm-openmp
             mingw-w64-x86_64-cmake
-            mingw-w64-ucrt-x86_64-llvm-openmp
+            mingw-w64-x86_64-ninja
         
       - name: Configure
         run: |
-          cmake -S . -B build -G 'MinGW Makefiles' -DCMAKE_MAKE_PROGRAM:FILEPATH=/mingw64.exe
+          cmake -S . -B build -G 'Ninja' -DCMAKE_MAKE_PROGRAM:FILEPATH=/mingw64/bin/ninja.exe
 
       - name: Build
         run: cmake --build build
