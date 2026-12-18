@@ -90,11 +90,11 @@ void seeddata::close() {
     void* tmp = static_cast<void*>(indices);
 
 #ifndef _WIN32
-    close_map(idxfd, tmp);
+    close_map(idxfd, tmp, (MAX_CLOCK + 1) * SIZE32);
     
     for(size_t seg = 0; seg < SEG_COUNT; ++seg) {
         tmp = static_cast<void*>(seedfiles[seg]);
-        close_map(seedfds[seg], tmp);
+        close_map(seedfds[seg], tmp, (1 << 30));
     }
 #else
     close_map(idxhandle, tmp);
