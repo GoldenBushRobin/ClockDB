@@ -26,7 +26,6 @@ jobs:
         
       - name: Configure
         run: |
-          which mingw64
           cmake -S . -B build -G 'MinGW Makefiles' -DCMAKE_MAKE_PROGRAM:FILEPATH=/mingw64.exe
 
       - name: Build
