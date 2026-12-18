@@ -26,7 +26,8 @@ jobs:
         
       - name: Configure
         run: |
-          cmake -S . -B build -G 'MSYS Makefiles' -DCMAKE_TOOLCHAIN_FILE=/mingw64/share/cmake/Toolchains/mingw64-x86_64.cmake
+          which mingw64
+          cmake -S . -B build -G 'MinGW Makefiles' -DCMAKE_MAKE_PROGRAM:FILEPATH=/mingw64.exe
 
       - name: Build
         run: cmake --build build
