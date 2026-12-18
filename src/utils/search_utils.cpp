@@ -10,7 +10,7 @@ using std::string, std::vector, std::set;
 
 int parseLine(string input, vector<uint32_t> &clocks) {
     if(input.length() > 256) {
-        LOG(ERROR, "Input string is too long");
+        LOG(ERR, "Input string is too long");
         return 1;
     }
     std::replace(input.begin(), input.end(), ',', ' ');
@@ -18,13 +18,13 @@ int parseLine(string input, vector<uint32_t> &clocks) {
     uint32_t clock = 0;
     while(ss >> clock) {
         if(clock > 16) {
-            LOG(ERROR, "Input not within 0-16");
+            LOG(ERR, "Input not within 0-16");
             return 1;
         }
         clocks.push_back(clock);
     }
     if (ss.fail() && !ss.eof()) {
-        LOG(ERROR, "Invalid input: need space separated numbers 0-16");
+        LOG(ERR, "Invalid input: need space separated numbers 0-16");
         return 1;
     }
     return 0;
@@ -42,7 +42,7 @@ uint32_t clockConvert(vector<uint32_t> &clocks) {
     uint32_t clock = 0;
     for(size_t pos = 0; pos < 7 && pos < clocks.size(); ++pos) {
         if(clocks[pos] > 16) {
-            LOG(ERROR, "Invalid input: clocks need to be in 0-16");
+            LOG(ERR, "Invalid input: clocks need to be in 0-16");
             return -1;
         }
         clock += CLOCKOFFS[pos] * clocks[pos];
@@ -61,13 +61,13 @@ void addClockCands(size_t clockNum, set<uint32_t> &clkgroups) {
 
 int clockCandidates(uint32_t clock, size_t num, set<uint32_t> &clkgroups, bool fuzzy) {
     if(clock >= MAX_CLOCK) {
-        LOG(ERROR, "Clock input to large, %d", clock);
+        LOG(ERR, "Clock input to large, %d", clock);
         return 1;
     } else if(num < 7 && clock % CLOCKOFFS[num - 1]) {
-        LOG(ERROR, "Initial clock does not have zeroed tail");
+        LOG(ERR, "Initial clock does not have zeroed tail");
     }
     if(!clkgroups.empty()) {
-        LOG(ERROR, "Clock groups isnt empty");
+        LOG(ERR, "Clock groups isnt empty");
         return 1;
     }
  
@@ -88,11 +88,11 @@ size_t countCandidates(set<uint32_t> &clkgroups, size_t num, seeddata data) {
     size_t count = 0;
     for(auto clock : clkgroups) {
         if(clock >= MAX_CLOCK) {
-            LOG(ERROR, "Initial clock is too large, %d", clock);
+            LOG(ERR, "Initial clock is too large, %d", clock);
             return 1;
         }
         if(clock % offset) {
-            LOG(ERROR, "Initial clock does not have zeroed tail, %d", clock);
+            LOG(ERR, "Initial clock does not have zeroed tail, %d", clock);
             return 1;
         }
         count += data.indices[clock + offset] - data.indices[clock];
@@ -161,12 +161,12 @@ size_t search_seeds(vector<uint32_t> &clocks, uint32_t skipped, seeddata data, s
     // only populate seeds if total candidates < 100,000
     int clock = clockConvert(clocks);
     if(clock == -1) {
-        LOG(ERROR, "Error in converting clocks");
+        LOG(ERR, "Error in converting clocks");
         return -1;
     }
     set<uint32_t> clkgroups;
     if(clockCandidates(clock, clocks.size(), clkgroups, fuzzy)) {
-        LOG(ERROR, "Error in generating clock candidates");
+        LOG(ERR, "Error in generating clock candidates");
         return -1;
     }
     size_t num_cand = countCandidates(clkgroups, clocks.size(), data);
