@@ -1,6 +1,5 @@
 #pragma once
 #include <cstddef>
-#include <IntSafe.h>
 
 #ifndef _WIN32
 int creat(const char * path);
@@ -11,6 +10,7 @@ int append(const char * path, void * buf, size_t size);
 int make_map(const char * path, void * &mapping, size_t size);
 void close_map(int fd, void * &mapping, size_t size);
 #else
+#include <IntSafe.h>
 int creat(const wchar_t * path);
 int read(const wchar_t * path, void * buf, size_t size);
 int write(const wchar_t * path, void * buf, size_t size);

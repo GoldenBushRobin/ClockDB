@@ -1,4 +1,6 @@
 #include "constants.h"
+
+#ifdef _WIN32
 #include <sysinfoapi.h>
 
 DWORD getPageSize() {
@@ -6,3 +8,4 @@ DWORD getPageSize() {
     GetSystemInfo(&info);
     return info.dwPageSize;
 }
+#endif

@@ -2,17 +2,21 @@
 #include "constants.h"
 #include <filesystem>
 #include <cstdbool>
-#include <IntSafe.h>
 
 extern std::filesystem::path binDir, countFile, indexFile;
 extern std::filesystem::path clockFiles[SEG_COUNT];
 extern std::filesystem::path seedFiles[SEG_COUNT];
 
+#ifdef _WIN32
+#include <IntSafe.h>
 inline static const char * pathtocstr(std::filesystem::path &path) {
     char* temp = new char[256];
     wcstombs(temp, path.c_str(), 256);
     return temp;
 }
+#else
+#define pathtocstr(path) path.c_str()
+#endif
 
 void initialize_paths(uint32_t skipped);
 void setup_filestructure();
