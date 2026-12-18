@@ -1,4 +1,4 @@
-name: CMake build
+name: CMake build windows
 
 on: [push, pull_request]
 
@@ -13,9 +13,7 @@ jobs:
       - name: Dependencies
       - uses: msys2/setup-msys2@v2
         with:
-          msystem:
-            sys: mingw64
-            env: x86_64
+          msystem: MINGW64
           install: >-
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-cmake
