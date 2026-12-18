@@ -23,7 +23,7 @@ jobs:
           install: >-
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-cmake
-            mingw-w64-llvm-openmp
+            mingw-w64-ucrt-x86_64-llvm-openmp
         
       - name: Configure
         run: |
