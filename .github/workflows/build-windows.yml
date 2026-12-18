@@ -25,7 +25,12 @@ jobs:
             mingw-w64-x86_64-cmake
         
       - name: Configure
-        run: cmake -S . -B build -G 'MinGW Makefiles'
+        run: |
+          echo $PATH
+          which gcc
+          which g++
+          which mingw32-make
+          cmake -S . -B build -G 'MinGW Makefiles'
 
       - name: Build
         run: cmake --build build
