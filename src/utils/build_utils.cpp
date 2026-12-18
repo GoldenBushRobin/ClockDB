@@ -40,7 +40,7 @@ void countClocks(const char * path, uint32_t * counts, size_t size) {
         ++counts[clockdata[seed]];
     }
 #ifndef _WIN32
-    close_map(mapHandle, tmp, fsize);
+    close_map(fd, tmp, fsize);
 #else
     close_map(mapHandle, tmp);
 #endif
