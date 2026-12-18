@@ -6,6 +6,7 @@
 #else
 #include <io.h>
 #include <share.h>
+#include <sys\stat.h>
 #define O_RDONLY _O_RDONLY
 #define O_WRONLY _O_WRONLY
 #define O_CREAT _O_CREAT
@@ -22,47 +23,58 @@ int creat(const char * path) {
 #else
 int creat(const wchar_t * path) {
     int fd;
-    _wsopen_s(&fd, path, O_WRONLY | O_CREAT | O_TRUNC, _SH_DENYRW, 0644);
+    int err = _wsopen_s(&fd, path, O_WRONLY | O_CREAT | O_TRUNC, _SH_DENYRW, _S_IREAD | _S_IWRITE);
+    if(err != 0) fd = -err;
 #endif
     return fd;
 }
 
-int read(const char * path, void * buf, size_t size) {
 #ifndef _WIN32
+int read(const char * path, void * buf, size_t size) {
     int fd = open(path, O_RDONLY, 0644);
 #else
+int read(const wchar_t * path, void * buf, size_t size) {
     int fd;
-    int err = _sopen_s(&fd, path, O_RDONLY, _SH_DENYRW, 0644);
+    int err = _wsopen_s(&fd, path, O_RDONLY, _SH_DENYRW, NULL);
 #endif
     int ret = read(fd, buf, size);
     close(fd);
     return ret;
 }
 
-int write(const char * path, void * buf, size_t size) {
 #ifndef _WIN32
+int write(const char * path, void * buf, size_t size) {
     int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
 #else
+int write(const wchar_t * path, void * buf, size_t size) {
     int fd;
-    int err = _sopen_s(&fd, path, O_WRONLY | O_CREAT | O_TRUNC, _SH_DENYRW, 0644);
+    int err = _wsopen_s(&fd, path, O_WRONLY | O_CREAT | O_TRUNC, _SH_DENYRW, _S_IREAD | _S_IWRITE);
 #endif
     int ret = write(fd, buf, size);      
     close(fd);
     return ret;
 }
 
-int append(const char * path, void * buf, size_t size) {
 #ifndef _WIN32
+int append(const char * path, void * buf, size_t size) {
     int fd = open(path, O_WRONLY | O_APPEND, 0644);
 #else
+int append(const wchar_t * path, void * buf, size_t size) {
     int fd;
-    int err = _sopen_s(&fd, path, O_WRONLY | O_APPEND, _SH_DENYRW, 0644);
+    int err = _wsopen_s(&fd, path, O_WRONLY | O_APPEND, _SH_DENYRW, NULL);
 #endif
     int ret = write(fd, buf, size);
     close(fd);
     return ret;
 }
-
+#ifndef _WIN32
+int make_map(const char * path, void * &mapping, size_t size) {
+    int fd = open(path, O_RDONLY);
+    if(fd < 0) return -1;
+    mapping = mmap(NULL, size, PROT_READ, MAP_PRIVATE, fd, 0);
+    return fd;
+}
+#else
 HANDLE make_map(const char * path, void * &mapping, size_t size) {
     mapping = nullptr;
     HANDLE file = CreateFileA(
@@ -106,7 +118,16 @@ HANDLE make_map(const char * path, void * &mapping, size_t size) {
 
     return mapHandle;
 }
+#endif
 
+#ifndef _WIN32
+void close_map(int fd, void * &mapping, size_t size) {
+    if(fd < 0) return;
+    munmap(mapping, size);
+    mapping = NULL;
+    close(fd);
+}
+#else
 void close_map(HANDLE mapHandle, void * &mapping) {
     if(mapping != nullptr) {
         UnmapViewOfFile(mapping);
@@ -117,11 +138,18 @@ void close_map(HANDLE mapHandle, void * &mapping) {
         CloseHandle(mapHandle);
     }
 }
-
+#endif
 void read_map(const char * path, void * data, size_t size) {
     void * mapping = nullptr;
+#ifndef _WIN32
+    int fd = make_map(path, mapping, size);
+    if(fd < 0) return;
+    memcpy(data, mapping, size);
+    close_map(fd, mapping, size);
+#else
     HANDLE mapHandle = make_map(path, mapping, size);
     if(mapHandle == nullptr) return;
     memcpy(data, mapping, size);
     close_map(mapHandle, mapping);
+#endif
 }
